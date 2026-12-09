@@ -1,84 +1,95 @@
-# StockRoom – Design Document
 
-## 1. Project Overview
+# Stock Control System
+## Design Document – Release 1.0
 
-StockRoom is an inventory management system designed to manage organizations, items, stock movements, receiving, transfers and inventory counts.
+### 1. Project Overview
+The Stock Control System is developed for Kovai Build Mart to manage stock across multiple sites.
 
-## 2. Project Technology Stack
+### 2. Technology Stack
+- Frontend: React 18 with TypeScript
+- Backend: Node.js 22 with TypeScript
+- Database: PostgreSQL
+- ORM: Prisma
+- Cache: Redis
+- Background Jobs: BullMQ
+- Real-time Updates: Socket.io
+- Deployment: Render
 
-- Node.js 22
-- React 18
-- TypeScript
-- PostgreSQL
-- Redis
-- Docker Compose
+### 3. Company-Scoped Database Schema
 
-## 3. Project Scope
+1. Companies – Stores company information and separates each company's data.
+2. Sites – Stores company-specific showrooms and stock yards.
+3. Locations – Stores warehouse and rack locations within each site.
+4. Staff – Stores user details, login credentials, roles and company access.
+5. Items – Stores product names, categories, brands, units and conversion details.
+6. Movements – Stores every stock transaction with quantity, type, reason, user and timestamp.
 
-The Phase 1 modules include:
+All company-related records will contain a company identifier (company_id). Database queries and server-side authorization will ensure that one company cannot access another company's records.
 
-1. Organization Management
-2. Item Master
-3. Inventory Ledger
-4. Receiving and Transfer
-5. Stock Counts
-6. Data Loader
-7. Live Updates
+Each table will maintain proper relationships
+using primary keys and foreign keys.
 
-## 4. Database Schema (Initial Proposal)
+Company ID will be used to enforce
+company-level data isolation.
 
-### Organization
-- organization_id (Primary Key)
-- organization_name
-- created_at
+### Table Relationships
 
-### Item
-- item_id (Primary Key)
-- organization_id (Foreign Key)
-- item_name
-- sku
-- created_at
+- Companies: company_id (Primary Key)
+- Sites: site_id (Primary Key), company_id (Foreign Key)
+- Locations: location_id (Primary Key), site_id (Foreign Key), company_id (Foreign Key)
+- Staff: staff_id (Primary Key), company_id (Foreign Key)
+- Items: item_id (Primary Key), company_id (Foreign Key)
+- Movements: movement_id (Primary Key), company_id (Foreign Key), item_id (Foreign Key), staff_id (Foreign Key)
 
-### Inventory Ledger
-- ledger_id (Primary Key)
-- organization_id
-- item_id
-- transaction_type
-- quantity
-- reference_id
-- created_at
+### 4. Immutable Movement Ledger
 
-### Stock Balance
-- balance_id (Primary Key)
-- item_id
-- organization_id
-- current_quantity
-- updated_at
+The movement ledger records every stock change.
 
-## 5. Immutable Moment Ledger
+Examples:
+- Stock Receipt
+- Stock Issue
+- Stock Transfer
+- Stock Adjustment
+- Stock Reversal
 
-The inventory ledger will maintain a permanent history of stock transactions.
+Movement records cannot be edited or deleted after creation.
 
-- Previous transactions must not be overwritten.
-- Every stock movement must create a new ledger entry.
-- Corrections should be recorded as new transactions.
-- Each transaction should have a timestamp and reference ID.
-- Stock balances should be calculated from recorded transactions.
+If a transaction is incorrect, a reversal entry will be created with a reference to the original movement.
 
-## 6. Database and Infrastructure
+Each movement will record:
+- Company ID
+- Item ID
+- Site ID
+- Quantity
+- Transaction Type
+- Reason
+- User ID
+- Date and Time
 
-- PostgreSQL: Primary database.
-- Redis: Caching and live update support.
-- Docker Compose: Local development environment.
+All movement records will be append-only.
 
-## 7. Pending Client Confirmation
+Additional Movement Details:
+- From Location ID
+- To Location ID
+- Reference Movement ID
+- Reversal Movement ID
 
-- Final company scope
-- Complete database schema
-- Stock movement rules
-- Ledger transaction rules
-- User roles and permissions
+Every movement will have a unique movement ID.
 
-## 8. Approval
 
-Status: Draft – Pending Team and Client Approval.
+### 5. Stock Calculation
+
+Current Stock = Total Received - Total Issued + Adjustments
+
+Stock will be maintained in the item's base unit.
+
+### 6. Security
+
+- Each user will have an assigned role.
+- Server-side authorization will enforce company and site access.
+- Passwords will be stored securely using hashing.
+- Company data will remain isolated.
+
+### 7. Conclusion
+
+This design ensures secure company-level data separation and a reliable, auditable stock movement history.
