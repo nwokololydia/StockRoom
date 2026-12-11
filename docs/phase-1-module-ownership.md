@@ -36,10 +36,10 @@ Each module owner is responsible for:
 
 ## Completion Criteria
 
-- [x] All eight Phase 1 modules identified.
-- [x] One owner assigned to each module.
-- [x] All team members confirmed their assignments.
-- [ ] Final ownership list committed to the repository.
+-  All eight Phase 1 modules identified.
+-  One owner assigned to each module.
+-  All team members confirmed their assignments.
+-  Final ownership list committed to the repository.
 
 ## General Team Responsibilities
 
