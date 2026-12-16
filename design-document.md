@@ -89,15 +89,27 @@ Where issue is requested by kilogram, the entered weight is reduced from the wei
 Stock cannot become negative. Concurrent issues must be protected by database transactions/locking or equivalent concurrency control so accepted entries are not lost.
 11. Weight Tolerance and Validation Rules
 Proposed/confirmed receipt tolerance: 0.5% of invoice weight. This value is stated in the BRD business rules and was agreed on 23 November 2026. If the difference between net weighbridge weight and invoice weight exceeds 0.5%, the system flags the receipt for the Purchase Manager.
-Calculation: variance percentage = (absolute value of net received weight minus invoice weight / invoice weight) × 100. The system must retain the original invoice weight, gross weight, tare weight, net weight and calculated variance.
+Calculation: variance percentage = |net weight − invoice weight| / invoice weight × 100. The system must retain the original invoice weight, gross weight, tare weight, net weight and calculated variance.
 Example: for an invoice weight of 1,000 kg, the 0.5% tolerance equals 5 kg. A variance above 5 kg is flagged; the system does not silently alter the entered values.
 Transfer rule: a steel truck-transfer weight difference above 0.5% between dispatch and destination receipt requires a Yard Supervisor note before the transfer can be closed.
 Client feedback asks for a proposed weight tolerance figure in this section. This revision uses the BRD-approved 0.5% receipt tolerance. If the client intends a separate tolerance for piece-wise issue or another steel process, that separate value remains to be confirmed.
+
 12. Transfers and Yard Transfer Note
 Transfers follow two stages: dispatch by the sending site and receipt by the destination site. While the truck is travelling, the quantity is shown as in transit and is not available at either site.
 The destination records the actual quantity received. A shortfall requires a reason and remains visible until resolved. A transfer cannot be received more than once.
 The A4 Yard Transfer Note includes note number, date, from site, to site, truck number, driver, item, unit, quantity, steel piece count, steel weight, weighbridge slip number where weighed, loaded-by details and receiver signature space.
 Client feedback specifically requires piece count and weight on the yard transfer note. Both fields are therefore mandatory for steel transfer lines; non-steel lines use the applicable item unit.
+## 12A. Company-Scoped Data Model
+Each company's records are isolated.
+- Company: id, name
+- Site: companyId; name unique within a company
+- Location: siteId (company is derived from the site); name unique within a site
+- StaffRole: companyId; name unique within a company
+- Item: companyId, name
+- ItemVariant: companyId, itemId, code, name; code unique within a company, and the variant must belong to an item of the same company
+- StockMovement (planned): companyId, itemVariantId, locationId, quantity, unit, type, reason, userId, timestamp; append-only
+The server takes the company from the signed-in user. A request for another company's record returns "not found".
+
 13. Inventory Ledger, Counts and Adjustments
 Every stock change is represented by an immutable transaction. A transaction records item, site, quantity, unit, transaction type, reason, user and timestamp. Corrections are made through reversing/correcting entries; existing ledger entries are not edited or deleted.
 Counts can be performed by rack, bay or item group. The person entering the physical count must not see the system quantity during count entry. Sales should continue during a count where operationally possible.
