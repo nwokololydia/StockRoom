@@ -186,3 +186,6 @@ Name: Karthik Subramaniam	Name: Team Lead, Project Team
 Designation: General Manager	Designation: Team Lead
 Signature: __________________________	Signature: __________________________
 Date: ______________________________	Date: ______________________________
+
+## Approval Record
+Sections 12A, 13 and 13A approved in writing by Karthik Subramaniam (client) on 16 December 2026. Section 18 items (a) to (e) and the count approval tiers remain pending.
