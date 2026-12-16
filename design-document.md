@@ -137,7 +137,14 @@ Backups and restoration procedures are implemented. A database restoration test 
 Required reports: stock by item and site (including in-transit), item/site stock card, Yard Transfer Note, Seconds and Scrap Statement by site, count/adjustment history, steel receipt variance report, monthly rolling margin approval register and data-load row report.
 Acceptance tests include: company data isolation; seconds and scrap never available as showroom good stock; 50 simultaneous entries on one item preserve correct stock; receipt of 2 tonnes of 12 mm bar followed by issue by piece and kilogram and cutting three bars leaves piece and weight balances in agreement with offcuts retained; over-receipt is rejected; transfer cannot be received twice; repeat item-file loading produces the same result and a row report totalling 6,512; seconds/scrap statement matches a hand count; large count differences cannot be approved by a showroom manager; backup restoration is demonstrated.
 Client review comments: Sections 17 and 18 were stated to be acceptable. The yard transfer note must show piece count and weight, and the seconds/scrap statement must be available by site. Steel receipt weighbridge weight, piece-wise issue at standard weight and monthly rolling margin write-off with Mr. Narayanan's approval have been added in this revision.
+**Status of open decisions: all PENDING client confirmation**
+- (a) Standard weight per metre: PENDING
+- (b) Steel transfer weight without a weighbridge: PENDING
+- (c) Rolling margin formula and treatment: PENDING
+- (d) Separate piece-wise issue tolerance: PENDING
+- (e) Additional approvers: PENDING
 Open decisions requiring written client confirmation: (a) standard weight per metre by brand and diameter and whether actual or standard weight governs where they differ; (b) how steel transfer weight is confirmed at a site without a weighbridge; (c) the monthly rolling margin formula, eligible transactions, period cut-off and accounting treatment; (d) whether a tolerance separate from the 0.5% receipt tolerance is required for piece-wise issue; (e) whether the proposed rolling margin workflow requires one or more additional approvers.
+
 Appendix A – Key Business Rules Reference
 Rule	Design treatment
 Base unit precision	Store base-unit stock to three decimal places; round only for display.
