@@ -115,6 +115,15 @@ Every stock change is represented by an immutable transaction. A transaction rec
 Counts can be performed by rack, bay or item group. The person entering the physical count must not see the system quantity during count entry. Sales should continue during a count where operationally possible.
 A count difference becomes an adjustment only after approval and a reason is recorded. A difference up to 0.5% of expected quantity may be approved by a Showroom Manager or Yard Supervisor. A larger difference requires an Administrator.
 Adjustment reasons are selected from: breakage, wastage in cutting, miscount, found, sample, theft suspected or other. Selecting Other requires a note.
+### 13A. Unit Conversion, Offcuts and Grades in the Ledger
+- Each movement stores: entered quantity, entered unit, conversion factor used, and quantity in the item's base unit (3 decimals). Balances are summed only in the base unit.
+- Steel movements also store piece count and weight (pieces x length x approved standard weight per metre). Bundles are converted to pieces using the item's configured pieces per bundle.
+- A kg issue without a reliable piece equivalent is held for authorised resolution.
+- Balances are kept by item, site and grade (good, seconds, scrap), and by length for offcuts.
+- Cutting posts linked entries: the original bar goes out, the issued length is recorded, and the remainder comes in as its own offcut stock with length and yard location.
+- A remainder below 1 m (TMT) or 0.5 m (pipes) is posted as scrap.
+- Damaged stock is regraded with two linked entries: out of good, into seconds or scrap, with a reason and approval where required.
+- Example: a 12 m bar cut for 9 m leaves a 3 m good offcut. Cut for 11.5 m, the 0.5 m remainder is scrap.
 14. Cutting, Offcuts and Stock Grading
 Cutting a bar or pipe records the pieces issued and the remaining offcut length. An offcut is stock with item, length and yard location, and can be searched by minimum required length.
 Minimum usable offcut is 1 m for TMT bars and 0.5 m for pipes. A shorter remainder is automatically classified as scrap. Standard length is 12 m for TMT bars and 6 m for pipes unless the item master says otherwise.
