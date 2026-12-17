@@ -1,8 +1,5 @@
-**/node_modules/
-**/dist/
-**/dist-ssr/
-**/.env
-**/.env.*
-!**/.env.example
+node_modules/
+dist/
+.env
 
-Backend/src/generated/prisma/
+/src/generated/prisma
