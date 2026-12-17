@@ -10,7 +10,7 @@ services:
     runtime: node
     rootDir: backend
     plan: free
-    buildCommand: npm install --include=dev && npm run prisma:generate && npm run prisma:migrate:deploy && npm run prisma:seed && npm run build
+    buildCommand: npm install --include=dev && npm run prisma:generate && (npm run prisma:migrate:resolve || echo "Migration repair not needed") && npm run prisma:migrate:deploy && npm run prisma:seed && npm run build
     startCommand: npm start
     healthCheckPath: /health
     envVars:
