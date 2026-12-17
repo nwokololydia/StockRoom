@@ -25,7 +25,7 @@ CREATE TABLE "Staff" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "passwordHash" TEXT NOT NULL,
-    "role" TEXT NOT NOT NULL DEFAULT 'STAFF',
+    "role" TEXT NOT NULL DEFAULT 'STAFF',
     "companyId" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE "Item" (
     "grade" TEXT,
     "quantity" INTEGER NOT NULL DEFAULT 0,
     "companyId" TEXT NOT NULL,
-    "siteId" TEXT NOT NOT NULL,
+    "siteId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
