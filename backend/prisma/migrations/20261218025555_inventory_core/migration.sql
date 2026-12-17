@@ -27,7 +27,7 @@ CREATE TABLE "Staff" (
     "passwordHash" TEXT NOT NULL,
     "role" TEXT NOT NOT NULL DEFAULT 'STAFF',
     "companyId" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "Staff_pkey" PRIMARY KEY ("id")
@@ -52,7 +52,7 @@ CREATE TABLE "Item" (
 -- CreateTable
 CREATE TABLE "HealthCheck" (
     "id" SERIAL NOT NULL,
-    "checkedAt" TIMESTAMP(3) NOT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "checkedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "HealthCheck_pkey" PRIMARY KEY ("id")
 );
