@@ -6,3 +6,45 @@
 !**/.env.example
 
 Backend/src/generated/prisma/
+
+# Generated reports
+/reports/*.csv
+
+# Temporary root source copy
+/src/
+
+# Backup files
+/backend/src/jobs/clientDataLoader.backup.js
+/backend/src/jobs/clientDataLoader.before-db-import.js
+/backend/src/jobs/clientDataLoader.before-extra-columns.js
+/backend/src/jobs/clientDataLoader.before-validation-update.js
+/backend/src/jobs/clientDataLoader.recovery-copy.js
+/backend/src/jobs/clientDataLoader.repaired.js
+
+# Inspection scripts
+/backend/check-company-sites.mjs
+/backend/check-company-sites.mjs.txt
+/backend/check-db.mjs
+/backend/check-existing-data.mjs
+/backend/inspect-client-excel.mjs
+
+# Generated reports
+/reports/*.csv
+
+# Temporary root source copy
+/src/
+
+# Backup files
+/backend/src/jobs/clientDataLoader.backup.js
+/backend/src/jobs/clientDataLoader.before-db-import.js
+/backend/src/jobs/clientDataLoader.before-extra-columns.js
+/backend/src/jobs/clientDataLoader.before-validation-update.js
+/backend/src/jobs/clientDataLoader.recovery-copy.js
+/backend/src/jobs/clientDataLoader.repaired.js
+
+# Inspection scripts
+/backend/check-company-sites.mjs
+/backend/check-company-sites.mjs.txt
+/backend/check-db.mjs
+/backend/check-existing-data.mjs
+/backend/inspect-client-excel.mjs
