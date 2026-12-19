@@ -89,20 +89,41 @@ Where issue is requested by kilogram, the entered weight is reduced from the wei
 Stock cannot become negative. Concurrent issues must be protected by database transactions/locking or equivalent concurrency control so accepted entries are not lost.
 11. Weight Tolerance and Validation Rules
 Proposed/confirmed receipt tolerance: 0.5% of invoice weight. This value is stated in the BRD business rules and was agreed on 23 November 2026. If the difference between net weighbridge weight and invoice weight exceeds 0.5%, the system flags the receipt for the Purchase Manager.
-Calculation: variance percentage = (absolute value of net received weight minus invoice weight / invoice weight) × 100. The system must retain the original invoice weight, gross weight, tare weight, net weight and calculated variance.
+Calculation: variance percentage = |net weight − invoice weight| / invoice weight × 100. The system must retain the original invoice weight, gross weight, tare weight, net weight and calculated variance.
 Example: for an invoice weight of 1,000 kg, the 0.5% tolerance equals 5 kg. A variance above 5 kg is flagged; the system does not silently alter the entered values.
 Transfer rule: a steel truck-transfer weight difference above 0.5% between dispatch and destination receipt requires a Yard Supervisor note before the transfer can be closed.
 Client feedback asks for a proposed weight tolerance figure in this section. This revision uses the BRD-approved 0.5% receipt tolerance. If the client intends a separate tolerance for piece-wise issue or another steel process, that separate value remains to be confirmed.
+
 12. Transfers and Yard Transfer Note
 Transfers follow two stages: dispatch by the sending site and receipt by the destination site. While the truck is travelling, the quantity is shown as in transit and is not available at either site.
 The destination records the actual quantity received. A shortfall requires a reason and remains visible until resolved. A transfer cannot be received more than once.
 The A4 Yard Transfer Note includes note number, date, from site, to site, truck number, driver, item, unit, quantity, steel piece count, steel weight, weighbridge slip number where weighed, loaded-by details and receiver signature space.
 Client feedback specifically requires piece count and weight on the yard transfer note. Both fields are therefore mandatory for steel transfer lines; non-steel lines use the applicable item unit.
+## 12A. Company-Scoped Data Model
+Each company's records are isolated.
+- Company: id, name
+- Site: companyId; name unique within a company
+- Location: siteId (company is derived from the site); name unique within a site
+- StaffRole: companyId; name unique within a company
+- Item: companyId, name
+- ItemVariant: companyId, itemId, code, name; code unique within a company, and the variant must belong to an item of the same company
+- StockMovement (planned): companyId, itemVariantId, locationId, quantity, unit, type, reason, userId, timestamp; append-only
+The server takes the company from the signed-in user. A request for another company's record returns "not found".
+
 13. Inventory Ledger, Counts and Adjustments
 Every stock change is represented by an immutable transaction. A transaction records item, site, quantity, unit, transaction type, reason, user and timestamp. Corrections are made through reversing/correcting entries; existing ledger entries are not edited or deleted.
 Counts can be performed by rack, bay or item group. The person entering the physical count must not see the system quantity during count entry. Sales should continue during a count where operationally possible.
 A count difference becomes an adjustment only after approval and a reason is recorded. A difference up to 0.5% of expected quantity may be approved by a Showroom Manager or Yard Supervisor. A larger difference requires an Administrator.
 Adjustment reasons are selected from: breakage, wastage in cutting, miscount, found, sample, theft suspected or other. Selecting Other requires a note.
+### 13A. Unit Conversion, Offcuts and Grades in the Ledger
+- Each movement stores: entered quantity, entered unit, conversion factor used, and quantity in the item's base unit (3 decimals). Balances are summed only in the base unit.
+- Steel movements also store piece count and weight (pieces x length x approved standard weight per metre). Bundles are converted to pieces using the item's configured pieces per bundle.
+- A kg issue without a reliable piece equivalent is held for authorised resolution.
+- Balances are kept by item, site and grade (good, seconds, scrap), and by length for offcuts.
+- Cutting posts linked entries: the original bar goes out, the issued length is recorded, and the remainder comes in as its own offcut stock with length and yard location.
+- A remainder below 1 m (TMT) or 0.5 m (pipes) is posted as scrap.
+- Damaged stock is regraded with two linked entries: out of good, into seconds or scrap, with a reason and approval where required.
+- Example: a 12 m bar cut for 9 m leaves a 3 m good offcut. Cut for 11.5 m, the 0.5 m remainder is scrap.
 14. Cutting, Offcuts and Stock Grading
 Cutting a bar or pipe records the pieces issued and the remaining offcut length. An offcut is stock with item, length and yard location, and can be searched by minimum required length.
 Minimum usable offcut is 1 m for TMT bars and 0.5 m for pipes. A shorter remainder is automatically classified as scrap. Standard length is 12 m for TMT bars and 6 m for pipes unless the item master says otherwise.
@@ -125,7 +146,14 @@ Backups and restoration procedures are implemented. A database restoration test 
 Required reports: stock by item and site (including in-transit), item/site stock card, Yard Transfer Note, Seconds and Scrap Statement by site, count/adjustment history, steel receipt variance report, monthly rolling margin approval register and data-load row report.
 Acceptance tests include: company data isolation; seconds and scrap never available as showroom good stock; 50 simultaneous entries on one item preserve correct stock; receipt of 2 tonnes of 12 mm bar followed by issue by piece and kilogram and cutting three bars leaves piece and weight balances in agreement with offcuts retained; over-receipt is rejected; transfer cannot be received twice; repeat item-file loading produces the same result and a row report totalling 6,512; seconds/scrap statement matches a hand count; large count differences cannot be approved by a showroom manager; backup restoration is demonstrated.
 Client review comments: Sections 17 and 18 were stated to be acceptable. The yard transfer note must show piece count and weight, and the seconds/scrap statement must be available by site. Steel receipt weighbridge weight, piece-wise issue at standard weight and monthly rolling margin write-off with Mr. Narayanan's approval have been added in this revision.
+**Status of open decisions: all PENDING client confirmation**
+- (a) Standard weight per metre: PENDING
+- (b) Steel transfer weight without a weighbridge: PENDING
+- (c) Rolling margin formula and treatment: PENDING
+- (d) Separate piece-wise issue tolerance: PENDING
+- (e) Additional approvers: PENDING
 Open decisions requiring written client confirmation: (a) standard weight per metre by brand and diameter and whether actual or standard weight governs where they differ; (b) how steel transfer weight is confirmed at a site without a weighbridge; (c) the monthly rolling margin formula, eligible transactions, period cut-off and accounting treatment; (d) whether a tolerance separate from the 0.5% receipt tolerance is required for piece-wise issue; (e) whether the proposed rolling margin workflow requires one or more additional approvers.
+
 Appendix A – Key Business Rules Reference
 Rule	Design treatment
 Base unit precision	Store base-unit stock to three decimal places; round only for display.
@@ -158,3 +186,6 @@ Name: Karthik Subramaniam	Name: Team Lead, Project Team
 Designation: General Manager	Designation: Team Lead
 Signature: __________________________	Signature: __________________________
 Date: ______________________________	Date: ______________________________
+
+## Approval Record
+Sections 12A, 13 and 13A approved in writing by Karthik Subramaniam (client) on 16 December 2026. Section 18 items (a) to (e) and the count approval tiers remain pending.
