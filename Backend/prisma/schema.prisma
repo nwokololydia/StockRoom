@@ -19,6 +19,7 @@ model Company {
  items Item[]
  itemVariants ItemVariant[]
  movements Movement[]
+users User[]
  @@map("companies")
 }
 model Site {
@@ -84,4 +85,16 @@ model Movement{
 
   @@index([companyId, siteId, variantId])
   @@map("movements")
+}
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  companyId    Int
+  company      Company  @relation(fields: [companyId], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([companyId])
+  @@map("users")
 }
