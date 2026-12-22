@@ -6,6 +6,8 @@ import { Queue } from 'bullmq'
 import { PrismaClient } from '@prisma/client'
 import { Redis } from 'ioredis'
 import { Server as SocketServer } from 'socket.io'
+import { createMovementsRouter } from './movements.js'
+import { createAuthRouter } from './authRoutes.js'
 
 const app = express()
 const httpServer = createServer(app)
@@ -15,14 +17,16 @@ const io = new SocketServer(httpServer, {
   },
 })
 
-app.use(
-  cors({
-    origin: 'http://localhost:5173',
-  }),
+app.use(cors({
+  origin: 'http://localhost:5173',
+})
 )
 app.use(express.json())
 
 const prisma = new PrismaClient()
+
+app.use('/auth', createAuthRouter(prisma))
+app.use('/movements', createMovementsRouter(prisma))
 const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379')
 const queue = new Queue('stockroom-health', {
   connection: redis,

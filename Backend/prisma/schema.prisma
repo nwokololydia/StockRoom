@@ -11,3 +11,90 @@ model HealthCheck {
   id        Int      @id @default(autoincrement())
   checkedAt DateTime @default(now())
 }
+model Company {
+ id Int @id @default(autoincrement())
+ name String
+ sites Site[]
+ staffRoles StaffRole[]
+ items Item[]
+ itemVariants ItemVariant[]
+ movements Movement[]
+users User[]
+ @@map("companies")
+}
+model Site {
+ id Int @id @default(autoincrement())
+ name String
+ companyId Int
+ company Company @relation(fields: [companyId], references: [id])
+ locations Location[]
+ movements Movement[]
+ @@unique([id,companyId])
+ @@unique([companyId, name])
+ @@map("sites")
+}
+model Location {
+ id Int @id @default(autoincrement())
+ name String
+ siteId Int
+ site Site @relation(fields: [siteId], references: [id])
+ @@unique([siteId, name])
+ @@map("locations")
+}
+model StaffRole {
+ id Int @id @default(autoincrement())
+ name String
+ companyId Int
+ company Company @relation(fields: [companyId], references: [id])
+ @@unique([companyId, name])
+ @@map("staff_roles")
+}
+model Item {
+ id Int @id @default(autoincrement())
+ name String
+ companyId Int
+ company Company @relation(fields: [companyId], references: [id])
+ variants ItemVariant[]
+ @@unique([id, companyId])
+ @@map("items")
+}
+model ItemVariant {
+  id Int @id @default(autoincrement())
+  code String
+  name String
+  companyId Int
+  itemId Int
+  company Company @relation(fields: [companyId], references: [id])
+  item Item @relation(fields: [itemId, companyId], references: [id, companyId])
+  movements Movement[]
+  @@unique([companyId, code])
+  @@unique([id, companyId])
+  @@map("item_variants")
+}
+model Movement{
+  id Int @id @default(autoincrement())
+  companyId Int 
+  siteId Int
+  variantId Int
+  quantity Decimal @db.Decimal(14, 3)
+  actor String
+  createdAt DateTime @default(now())
+  company Company @relation(fields: [companyId], references: [id])
+  site Site @relation(fields: [siteId, companyId], references: [id, companyId])
+  variant ItemVariant @relation(fields: [variantId, companyId], references: [id, companyId])
+
+  @@index([companyId, siteId, variantId])
+  @@map("movements")
+}
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  companyId    Int
+  company      Company  @relation(fields: [companyId], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([companyId])
+  @@map("users")
+}
