@@ -15,6 +15,7 @@ model Company {
   sites     Site[]
   staff     Staff[]
   items     Item[]
+    purchaseOrders PurchaseOrder[]
 }
 
 model Site {
@@ -26,6 +27,7 @@ model Site {
   updatedAt DateTime @updatedAt
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   items     Item[]
+    purchaseOrders PurchaseOrder[]
 
   @@unique([companyId, name])
 }
@@ -54,7 +56,7 @@ model Item {
   updatedAt DateTime @updatedAt
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
-
+  purchaseOrders PurchaseOrder[]
   @@index([companyId])
   @@index([siteId])
 }
@@ -62,4 +64,22 @@ model Item {
 model HealthCheck {
   id        Int      @id @default(autoincrement())
   checkedAt DateTime @default(now())
+}
+
+model PurchaseOrder {
+  id          String   @id @default(cuid())
+  companyId   String
+  siteId      String
+  itemId      String
+  orderedQty  Int
+  receivedQty Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  site        Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  item        Item     @relation(fields: [itemId], references: [id])
+
+  @@index([companyId])
+  @@index([siteId])
+  @@index([itemId])
 }
