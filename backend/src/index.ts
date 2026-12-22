@@ -6,6 +6,7 @@ import type { NextFunction, Request, Response } from 'express'
 import bcrypt from 'bcryptjs'
 import jwt, { type JwtPayload } from 'jsonwebtoken'
 import { PrismaClient } from '@prisma/client'
+import { purchaseOrderRouter } from './purchaseOrders.js'
 
 const app = express()
 const httpServer = createServer(app)
@@ -237,7 +238,7 @@ app.get('/api/inventory/summary', authenticate, async (_request, response) => {
     response.status(500).json({ error: 'Unable to load inventory summary' })
   }
 })
-
+app.use('/api/purchase-orders', authenticate, purchaseOrderRouter(prisma))
 app.use(
   (
     error: unknown,
