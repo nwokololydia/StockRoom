@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import { apiFetch } from './services/api'
+import Receiving from './Receiving'
+
 
 type HealthResponse = {
   status: string
@@ -263,6 +265,7 @@ function App() {
                 </table>
               </div>
             )}
+            <Receiving token={token} items={rows} companyId={profile?.company?.id} />
           </div>
         )}
       </section>
