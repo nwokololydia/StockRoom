@@ -42,6 +42,22 @@ export function purchaseOrderRouter(prisma: PrismaClient) {
     }
   })
 
+  router.get('/', async (request, response, next) => {
+    try {
+      const companyId = await companyOf(request)
+      const orders = companyId
+        ? await prisma.purchaseOrder.findMany({
+            where: { companyId },
+            include: { item: { select: { sku: true, name: true, unit: true } } },
+            orderBy: { createdAt: 'desc' },
+          })
+        : []
+      response.json(orders.map(withOpen))
+    } catch (error) {
+      next(error)
+    }
+  })
+  
   router.get('/:id', async (request, response, next) => {
     try {
       const companyId = await companyOf(request)
