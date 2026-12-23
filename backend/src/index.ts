@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs'
 import jwt, { type JwtPayload } from 'jsonwebtoken'
 import { PrismaClient } from '@prisma/client'
 import { purchaseOrderRouter } from './purchaseOrders.js'
+import { transferRouter } from './transfers.js'
 
 const app = express()
 const httpServer = createServer(app)
@@ -239,6 +240,7 @@ app.get('/api/inventory/summary', authenticate, async (_request, response) => {
   }
 })
 app.use('/api/purchase-orders', authenticate, purchaseOrderRouter(prisma))
+app.use('/api/transfers', authenticate, transferRouter(prisma))
 app.use(
   (
     error: unknown,
