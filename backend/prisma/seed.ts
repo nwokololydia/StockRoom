@@ -26,6 +26,12 @@ async function main() {
     },
   })
 
+  await prisma.site.upsert({
+    where: { companyId_name: { companyId: company.id, name: 'City Depot' } },
+    update: {},
+    create: { name: 'City Depot', location: 'Coimbatore', companyId: company.id },
+  })
+
   const staffEmail = (
     process.env.SEED_STAFF_EMAIL ?? 'staff@kovaibuildmart.com'
   )
@@ -75,7 +81,7 @@ async function main() {
 
   for (const item of items) {
     await prisma.item.upsert({
-      where: { sku: item.sku },
+      where: { siteId_sku: { siteId: site.id, sku: item.sku } },
       update: {
         name: item.name,
         unit: item.unit,

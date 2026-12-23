@@ -16,6 +16,7 @@ model Company {
   staff     Staff[]
   items     Item[]
     purchaseOrders PurchaseOrder[]
+  transfers StockTransfer[]
 }
 
 model Site {
@@ -28,6 +29,8 @@ model Site {
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   items     Item[]
     purchaseOrders PurchaseOrder[]
+  transfersOut StockTransfer[] @relation("TransferFrom")
+  transfersIn  StockTransfer[] @relation("TransferTo")
 
   @@unique([companyId, name])
 }
@@ -45,7 +48,7 @@ model Staff {
 
 model Item {
   id        String   @id @default(cuid())
-  sku       String   @unique
+  sku       String
   name      String
   unit      String
   grade     String?
@@ -57,6 +60,8 @@ model Item {
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
   purchaseOrders PurchaseOrder[]
+  transfers StockTransfer[]
+  @@unique([siteId, sku])
   @@index([companyId])
   @@index([siteId])
 }
@@ -82,4 +87,28 @@ model PurchaseOrder {
   @@index([companyId])
   @@index([siteId])
   @@index([itemId])
+}
+enum TransferStatus {
+  draft
+  dispatched
+  received
+}
+
+model StockTransfer {
+  id           String         @id @default(cuid())
+  companyId    String
+  itemId       String
+  fromSiteId   String
+  toSiteId     String
+  quantity     Int
+  status       TransferStatus @default(draft)
+  dispatchedAt DateTime?
+  receivedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  company      Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  item         Item           @relation(fields: [itemId], references: [id])
+  fromSite     Site           @relation("TransferFrom", fields: [fromSiteId], references: [id])
+  toSite       Site           @relation("TransferTo", fields: [toSiteId], references: [id])
+
+  @@index([companyId])
 }
