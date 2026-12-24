@@ -57,6 +57,7 @@ model Item {
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
   purchaseOrders PurchaseOrder[]
+    movements StockMovement[]
   @@index([companyId])
   @@index([siteId])
 }
@@ -81,5 +82,15 @@ model PurchaseOrder {
 
   @@index([companyId])
   @@index([siteId])
+  @@index([itemId])
+}
+model StockMovement {
+  id        String   @id @default(cuid())
+  itemId    String
+  quantity  Int
+  type      String
+  createdAt DateTime @default(now())
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
   @@index([itemId])
 }
