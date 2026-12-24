@@ -1,5 +1,6 @@
 import { Router, type Request } from 'express'
 import type { PrismaClient } from '@prisma/client'
+import { emitStockChanged } from './socket.js'
 
 export function purchaseOrderRouter(prisma: PrismaClient) {
   const router = Router()
@@ -103,8 +104,11 @@ export function purchaseOrderRouter(prisma: PrismaClient) {
           where: { id: order.itemId },
           data: { quantity: { increment: quantity } },
         })
+        await tx.stockMovement.create({
+          data: { itemId: order.itemId, quantity, type: 'RECEIPT' },
+        })
         return tx.purchaseOrder.findUniqueOrThrow({ where: { id } })
-      })
+            }, { maxWait: 15000, timeout: 20000 })
 
       if (result === 'NOT_FOUND') {
         response.status(404).json({ error: 'Purchase order not found' })
@@ -114,6 +118,7 @@ export function purchaseOrderRouter(prisma: PrismaClient) {
         response.status(409).json({ error: 'Over-receipt is not allowed' })
         return
       }
+      emitStockChanged(result.itemId)
       response.json(withOpen(result))
     } catch (error) {
       next(error)
