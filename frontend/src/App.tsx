@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { apiFetch } from './services/api'
 import Receiving from './Receiving'
+import { socket } from './socket'
 
 
 type HealthResponse = {
@@ -59,6 +60,28 @@ function App() {
   const [loginError, setLoginError] = useState('')
   const [loading, setLoading] = useState(false)
   const [inventoryError, setInventoryError] = useState('')
+  
+    useEffect(() => {
+    const refreshStock = async () => {
+      if (!token) return
+      try {
+        const summary = await apiFetch<SummaryResponse>('/api/inventory/summary', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        setRows(summary.rows)
+      } catch (error) {
+        console.error('Stock refresh failed', error)
+      }
+    }
+
+    socket.on('test:event', (data) => console.log(data))
+    socket.on('stock:changed', refreshStock)
+
+    return () => {
+      socket.off('test:event')
+      socket.off('stock:changed', refreshStock)
+    }
+  }, [token])
 
   useEffect(() => {
     const checkBackend = async () => {
