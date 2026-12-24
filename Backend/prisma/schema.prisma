@@ -7,6 +7,106 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum CountStatus {
+  MATCHED
+  PENDING
+  APPROVED
+}
+
+enum StockMovementType {
+  ADJUSTMENT
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sites     Site[]
+  staff     Staff[]
+  items     Item[]
+}
+
+model Site {
+  id             String          @id @default(cuid())
+  name           String
+  location       String
+  companyId      String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  items          Item[]
+  counts         Count[]
+  stockMovements StockMovement[]
+
+  @@unique([companyId, name])
+}
+
+model Staff {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("STAFF")
+  companyId    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  company      Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+}
+
+model Item {
+  id             String          @id @default(cuid())
+  sku            String          @unique
+  name           String
+  unit           String
+  grade          String?
+  quantity       Int             @default(0)
+  companyId      String
+  siteId         String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  site           Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  counts         Count[]
+  stockMovements StockMovement[]
+
+  @@index([companyId])
+  @@index([siteId])
+}
+
+model Count {
+  id              String         @id @default(cuid())
+  itemId          String
+  siteId          String
+  countedQuantity Int
+  systemQuantity  Int
+  status          CountStatus    @default(PENDING)
+  approvedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  item            Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  site            Site           @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  movement        StockMovement?
+
+  @@index([itemId, siteId])
+  @@index([status])
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  itemId        String
+  siteId        String
+  countId       String?           @unique
+  type          StockMovementType
+  quantityDelta Int
+  createdAt     DateTime          @default(now())
+  item          Item              @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  site          Site              @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  count         Count?            @relation(fields: [countId], references: [id], onDelete: SetNull)
+
+  @@index([itemId, siteId])
+  @@index([createdAt])
+}
+
 model HealthCheck {
   id        Int      @id @default(autoincrement())
   checkedAt DateTime @default(now())
