@@ -796,6 +796,7 @@ Adjustment reasons are selected from: breakage, wastage in cutting, miscount, fo
 - A remainder below 1 m (TMT) or 0.5 m (pipes) is posted as scrap.
 - Damaged stock is regraded with two linked entries: out of good, into seconds or scrap, with a reason and approval where required.
 - Example: a 12 m bar cut for 9 m leaves a 3 m good offcut. Cut for 11.5 m, the 0.5 m remainder is scrap.
+- - A variant's brand, grade/size and pieces per bundle cannot be changed once it has stock movements; a new variant is created instead.
 
 ## 15. Cutting, Offcuts and Stock Grading
 
