@@ -6,7 +6,7 @@
 **Client:** Kovai Build Mart, Coimbatore  
 **Prepared by:** LogicVeda Technologies – Project Team  
 **Date:** 25 December 2026  
-**Status:** Revised design proposal – pending written client confirmation of open decisions  
+**Status:** Data model and ledger changes approved by the client on 25 December 2026; count approval tiers and open decisions pending  
 **Reference BRD:** LV/DEL/BRD/2026-116, Version 1.0, issued 24 November 2026  
 **Confidentiality:** For the project team and authorised client reviewers only.
 
@@ -19,7 +19,7 @@
 | 1.0 | 01 December 2026 | Initial design baseline | Superseded |
 | 1.1 | 11 December 2026 | Added client feedback for steel weighbridge receipt, piece-wise issue at standard weight, monthly rolling margin approval, tolerance proposal and site-wise reports | Superseded |
 | 1.2 | 11 December 2026 | Consolidated design; added detailed database design, data relationships, integrity rules and clarified implementation controls | Superseded |
-| 1.3 | 25 December 2026 | Restored the company-scoped data model and ledger rules of Sections 12A and 13A of Release 1.1, including item variants, conversion factors, offcut balances and linked entries | Draft - client approval pending |
+| 1.3 | 25 December 2026 | Restored the company-scoped data model and ledger rules of Sections 12A and 13A of Release 1.1, including item variants, conversion factors, offcut balances and linked entries | Data model and ledger changes approved 25 December 2026 |
 
 ## Contents
 
@@ -796,7 +796,7 @@ Adjustment reasons are selected from: breakage, wastage in cutting, miscount, fo
 - A remainder below 1 m (TMT) or 0.5 m (pipes) is posted as scrap.
 - Damaged stock is regraded with two linked entries: out of good, into seconds or scrap, with a reason and approval where required.
 - Example: a 12 m bar cut for 9 m leaves a 3 m good offcut. Cut for 11.5 m, the 0.5 m remainder is scrap.
-- - A variant's brand, grade/size and pieces per bundle cannot be changed once it has stock movements; a new variant is created instead.
+- A variant's brand, grade/size and pieces per bundle cannot be changed once it has stock movements; a new variant is created instead.
 
 ## 15. Cutting, Offcuts and Stock Grading
 
@@ -984,6 +984,6 @@ This document is a revised design proposal. Items marked as open decisions must 
 ## Approval Record
 
 - Sections 12A, 13 and 13A of Release 1.1 are recorded as approved in writing by Karthik Subramaniam (client) on 16 December 2026. Open decisions (a) to (e) and the count approval tiers were recorded as pending.
-- Release 1.3: approval pending.
+- Release 1.3: on 25 December 2026 Karthik Subramaniam (General Manager, Kovai Build Mart) approved in writing, in the client chat, the data model and ledger changes, including the rule that a variant is locked once it has stock movements. Count approval tiers and open decisions remain pending.
 
 **End of Document**
