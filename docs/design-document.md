@@ -1,11 +1,11 @@
 # LOGICVEDA TECHNOLOGIES
 # STOCK CONTROL SYSTEM
-## Design Document – Release 1.2 (Consolidated Design Revision)
+## Design Document – Release 1.3 (Approved Data Model Alignment)
 
 **Project:** StockRoom  
 **Client:** Kovai Build Mart, Coimbatore  
 **Prepared by:** LogicVeda Technologies – Project Team  
-**Date:** 11 December 2026  
+**Date:** 25 December 2026  
 **Status:** Revised design proposal – pending written client confirmation of open decisions  
 **Reference BRD:** LV/DEL/BRD/2026-116, Version 1.0, issued 24 November 2026  
 **Confidentiality:** For the project team and authorised client reviewers only.
@@ -18,7 +18,8 @@
 |---|---|---|---|
 | 1.0 | 01 December 2026 | Initial design baseline | Superseded |
 | 1.1 | 11 December 2026 | Added client feedback for steel weighbridge receipt, piece-wise issue at standard weight, monthly rolling margin approval, tolerance proposal and site-wise reports | Superseded |
-| 1.2 | 11 December 2026 | Consolidated design; added detailed database design, data relationships, integrity rules and clarified implementation controls | Revised draft – client confirmation pending |
+| 1.2 | 11 December 2026 | Consolidated design; added detailed database design, data relationships, integrity rules and clarified implementation controls | Superseded |
+| 1.3 | 25 December 2026 | Restored the company-scoped data model and ledger rules of Sections 12A and 13A of Release 1.1, including item variants, conversion factors, offcut balances and linked entries | Draft - client approval pending |
 
 ## Contents
 
@@ -175,7 +176,7 @@ The design follows these principles:
 
 - Every business record must have a stable primary key.
 - Related records must be connected using foreign keys.
-- Company-owned records must carry a `company_id` so that company boundaries can be enforced.
+- Company-owned records must carry a `company_id` so that company boundaries can be enforced. Locations are the exception: their company is derived from the parent site.
 - Site-specific stock records must identify the relevant site and, where applicable, storage location.
 - Quantities must be stored in a consistent base unit with sufficient precision; display rounding must not change stored values.
 - Steel stock must preserve both piece count and weight where those measures apply.
@@ -228,22 +229,18 @@ Initial sites:
 - Ukkadam – Stock Yard
 - Kalapatti – Stock Yard
 
-A site must belong to one company. The combination of `company_id` and `site_code` must be unique.
+A site must belong to one company. The combination of `company_id` and `site_code` must be unique, and so must the combination of `company_id` and `site_name`.
 
 #### 7.2.3 Locations
 
-Stores internal storage areas such as yards, racks or bays where location-level tracking is enabled.
+Stores internal storage areas such as yards, racks or bays. Every site has at least one location, so that each stock movement can record one.
 
 | Field | Purpose |
 |---|---|
 | `location_id` | Primary key |
-| `company_id` | Owning company |
-| `site_id` | Site containing the location |
-| `location_code` | Site-unique location code |
-| `location_name` | Location description |
+| `site_id` | Site containing the location; the company is derived from the site |
+| `location_name` | Location name, unique within the site |
 | `status` | Active or inactive |
-
-A location must belong to the same company as its parent site.
 
 ### 7.3 Users and Access Tables
 
@@ -271,9 +268,11 @@ Stores the role definitions used by the permission system.
 | Field | Purpose |
 |---|---|
 | `role_id` | Primary key |
-| `company_id` | Company scope, if roles are company-specific |
+| `company_id` | Owning company |
 | `role_name` | Role name |
 | `description` | Role description |
+
+The role name must be unique within a company.
 
 #### 7.3.3 Staff Site Access
 
@@ -299,11 +298,8 @@ Stores product/item master information.
 |---|---|
 | `item_id` | Primary key |
 | `company_id` | Owning company |
-| `item_code` | Company-unique item code |
 | `item_name` | Item description |
 | `category` | Item category |
-| `brand` | Brand |
-| `grade_size` | Grade, diameter or size as applicable |
 | `hsn_code` | HSN code, where applicable |
 | `base_unit_id` | Base unit reference |
 | `standard_length` | Standard length where applicable |
@@ -311,6 +307,21 @@ Stores product/item master information.
 | `created_at`, `updated_at` | Audit timestamps |
 
 A discontinued item remains available in historical records but cannot be selected for routine new transactions.
+
+#### 7.4.1A Item Variants
+
+Stores the specific stock-keeping form of an item, such as a brand and diameter. Stock is held and moved by variant.
+
+| Field | Purpose |
+|---|---|
+| `variant_id` | Primary key |
+| `company_id` | Owning company |
+| `item_id` | Parent item, which must belong to the same company |
+| `variant_code` | Code, unique within a company |
+| `variant_name` | Variant description |
+| `brand` | Brand |
+| `grade_size` | Grade, diameter or size as applicable |
+| `pieces_per_bundle` | Configured pieces per bundle, where applicable |
 
 #### 7.4.2 Units of Measure
 
@@ -325,13 +336,13 @@ Stores unit definitions such as piece, kilogram, metre, bundle and box.
 
 #### 7.4.3 Item Unit Conversions
 
-Stores item-specific conversion factors.
+Stores conversion factors specific to an item variant.
 
 | Field | Purpose |
 |---|---|
 | `conversion_id` | Primary key |
 | `company_id` | Company boundary |
-| `item_id` | Item reference |
+| `variant_id` | Item variant reference |
 | `from_unit_id` | Source unit |
 | `to_unit_id` | Target unit |
 | `conversion_factor` | Approved conversion factor |
@@ -349,7 +360,7 @@ Stores approved standard weight references used for piece-wise steel issue.
 |---|---|
 | `steel_weight_id` | Primary key |
 | `company_id` | Company boundary |
-| `item_id` | Steel item reference |
+| `variant_id` | Item variant reference |
 | `brand` | Brand reference/value |
 | `diameter` | Diameter |
 | `weight_per_metre` | Approved standard weight per metre |
@@ -401,7 +412,7 @@ Stores individual item lines.
 | `po_item_id` | Primary key |
 | `company_id` | Company boundary |
 | `purchase_order_id` | PO reference |
-| `item_id` | Item reference |
+| `variant_id` | Item variant reference |
 | `ordered_quantity` | Ordered quantity |
 | `unit_id` | Ordered unit |
 | `agreed_rate` | Agreed rate, where maintained |
@@ -444,7 +455,7 @@ Stores item-wise quantities received against a receipt and PO line.
 | `company_id` | Company boundary |
 | `receipt_id` | Receipt reference |
 | `po_item_id` | Purchase order line reference |
-| `item_id` | Item reference |
+| `variant_id` | Item variant reference |
 | `received_quantity` | Received quantity |
 | `unit_id` | Received unit |
 | `piece_count` | Piece count, for applicable steel items |
@@ -482,11 +493,13 @@ Stores item-level quantities for each movement.
 | `movement_line_id` | Primary key |
 | `company_id` | Company boundary |
 | `movement_id` | Movement header reference |
-| `item_id` | Item reference |
-| `location_id` | Location, where applicable |
+| `variant_id` | Item variant reference |
+| `location_id` | Location of the stock |
 | `quantity` | Transaction quantity |
 | `unit_id` | Transaction unit |
-| `base_quantity` | Converted base-unit quantity |
+| `conversion_factor` | Conversion factor used for this line |
+| `base_quantity` | Quantity in the base unit, to 3 decimal places |
+| `length` | Piece or offcut length, where applicable |
 | `piece_count` | Piece count, where applicable |
 | `weight` | Weight, where applicable |
 | `unit_cost` | Cost reference, where applicable |
@@ -501,7 +514,7 @@ Maintains the permanent history of posted stock changes.
 | `company_id` | Company boundary |
 | `movement_id` | Source movement |
 | `movement_line_id` | Source movement line |
-| `item_id` | Item reference |
+| `variant_id` | Item variant reference |
 | `site_id` | Site |
 | `location_id` | Location, where applicable |
 | `stock_grade` | Good, seconds or scrap |
@@ -510,6 +523,8 @@ Maintains the permanent history of posted stock changes.
 | `base_unit_id` | Base unit |
 | `piece_count_in/out` | Piece movement where applicable |
 | `weight_in/out` | Weight movement where applicable |
+| `length` | Offcut length, where applicable |
+| `linked_ledger_id` | Paired entry for cutting and regrading |
 | `created_at` | Posting timestamp |
 
 Posted ledger entries are append-only. Corrections are recorded by reversing/correcting entries, not by editing or deleting historical entries.
@@ -522,13 +537,14 @@ Stores the current calculated balance for efficient stock display.
 |---|---|
 | `stock_balance_id` | Primary key |
 | `company_id` | Company boundary |
-| `item_id` | Item |
+| `variant_id` | Item variant reference |
 | `site_id` | Site |
 | `location_id` | Location, where applicable |
 | `stock_grade` | Good, seconds or scrap |
 | `quantity_on_hand` | Current base-unit quantity |
 | `piece_count` | Current piece count, where applicable |
 | `weight` | Current weight, where applicable |
+| `length` | Offcut length, where applicable |
 | `updated_at` | Last update timestamp |
 
 The Inventory Ledger is the transaction history. Stock Balances are maintained from posted transactions and must be reconcilable to the ledger.
@@ -562,7 +578,7 @@ Stores item lines and dispatch/receipt quantities.
 | `transfer_item_id` | Primary key |
 | `company_id` | Company boundary |
 | `transfer_id` | Transfer reference |
-| `item_id` | Item |
+| `variant_id` | Item variant reference |
 | `unit_id` | Unit |
 | `dispatch_quantity` | Quantity dispatched |
 | `received_quantity` | Actual quantity received |
@@ -581,11 +597,11 @@ The following logical records are required. Exact field-level design may be refi
 | Logical table | Main purpose | Key references |
 |---|---|---|
 | Stock Counts | Count header, site, date and status | Company, site, created by |
-| Stock Count Lines | Physical quantity by item/location | Count, item, location, unit |
+| Stock Count Lines | Physical quantity by item variant and location | Count, item variant, location, unit |
 | Adjustments | Approved stock correction and reason | Company, movement, user, approver |
-| Cutting Records | Source bar/pipe, cut pieces and remaining length | Company, item, site, user |
-| Offcuts | Reusable remaining length and storage location | Company, item, site, location, source cutting record |
-| Stock Regrading | Good-to-seconds/scrap regrading | Company, item, site, user, approver |
+| Cutting Records | Source bar/pipe, cut pieces and remaining length | Company, item variant, site, user |
+| Offcuts | Reusable remaining length and storage location | Company, item variant, site, location, source cutting record |
+| Stock Regrading | Good-to-seconds/scrap regrading | Company, item variant, site, user, approver |
 | Approval Records | Approval decision, approver, timestamp and comments | Company, source record, approver |
 
 A physical count must not display the system quantity to the person entering a blind count. A count difference becomes an adjustment only after the required approval.
@@ -594,17 +610,18 @@ A physical count must not display the system quantity to the person entering a b
 
 The principal relationships are:
 
+- One Item has one or more Item Variants, all belonging to the same company.
 - One Company has many Sites, Staff members, Items and Suppliers.
 - One Site has many Locations.
 - One Staff member may have access to one or more Sites through Staff Site Access.
-- One Item has one configured base unit and may have multiple unit conversions.
+- One Item has one configured base unit; each Item Variant may have multiple unit conversions.
 - One Supplier may have many Purchase Orders.
 - One Purchase Order has many Purchase Order Items.
 - One Purchase Order may have multiple Receipts for partial deliveries.
 - One Receipt has many Receipt Items.
 - One Movement has one or more Movement Lines.
 - One posted Movement Line may create one or more Inventory Ledger entries as required by the transaction design.
-- Stock Balances are maintained by company, item, site, location and grade.
+- Stock Balances are maintained by company, item variant, site, location and grade, and by length for offcuts.
 - One Transfer has many Transfer Items.
 - One Stock Count has many Stock Count Lines.
 - Cutting records may create reusable Offcuts or classify short remnants as Scrap.
@@ -618,7 +635,8 @@ For company-owned records, company consistency must also be enforced. Where appr
 
 Examples:
 
-- A location's `company_id` and `site_id` must match its parent site.
+- A location belongs to the company of its parent site.
+- An item variant's company must match its parent item's company.
 - A purchase order's supplier and receiving site must belong to the same company as the purchase order.
 - A movement's item and site must belong to the movement's company.
 - A transfer's source and destination sites must belong to the transfer's company.
@@ -629,10 +647,10 @@ Examples:
 The database and backend will enforce:
 
 - Primary key and foreign key constraints.
-- Unique constraints for company codes, site codes within a company, item codes within a company and document numbers within a company.
+- Unique constraints for company codes, site codes within a company, variant codes within a company, site names within a company, location names within a site, role names within a company and document numbers within a company.
 - NOT NULL constraints for mandatory fields.
 - CHECK constraints for valid non-negative quantities where negative values are not valid business inputs, permitted statuses and valid weight relationships.
-- Indexes on `company_id`, `item_id`, `site_id`, transaction dates and frequently searched document references.
+- Indexes on `company_id`, `variant_id`, `site_id`, transaction dates and frequently searched document references.
 - Database transactions for receipts, issues, transfers, counts and adjustments.
 - Concurrency controls so simultaneous issues cannot create negative stock or lose accepted updates.
 
@@ -767,6 +785,17 @@ A count difference becomes an adjustment only after approval and a reason is rec
 - A larger difference requires an Administrator.
 
 Adjustment reasons are selected from: breakage, wastage in cutting, miscount, found, sample, theft suspected or other. Selecting Other requires a note.
+
+### 14A. Unit Conversion, Offcuts and Grades in the Ledger
+
+- Each movement stores the entered quantity, entered unit, conversion factor used, and quantity in the base unit (3 decimals). Balances are summed only in the base unit.
+- Steel movements also store piece count and weight (pieces x length x approved standard weight per metre). Bundles are converted to pieces using the configured pieces per bundle.
+- A kg issue without a reliable piece equivalent is held for authorised resolution.
+- Balances are kept by item variant, site and grade (good, seconds, scrap), and by length for offcuts.
+- Cutting posts linked entries: the original bar goes out, the issued length is recorded, and the remainder comes in as its own offcut stock with length and yard location.
+- A remainder below 1 m (TMT) or 0.5 m (pipes) is posted as scrap.
+- Damaged stock is regraded with two linked entries: out of good, into seconds or scrap, with a reason and approval where required.
+- Example: a 12 m bar cut for 9 m leaves a 3 m good offcut. Cut for 11.5 m, the 0.5 m remainder is scrap.
 
 ## 15. Cutting, Offcuts and Stock Grading
 
@@ -950,5 +979,10 @@ This document is a revised design proposal. Items marked as open decisions must 
 | Date: ______________________________ | Date: ______________________________ |
 
 ---
+
+## Approval Record
+
+- Sections 12A, 13 and 13A of Release 1.1 are recorded as approved in writing by Karthik Subramaniam (client) on 16 December 2026. Open decisions (a) to (e) and the count approval tiers were recorded as pending.
+- Release 1.3: approval pending.
 
 **End of Document**
