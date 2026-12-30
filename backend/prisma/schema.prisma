@@ -15,7 +15,7 @@ model Company {
   sites     Site[]
   staff     Staff[]
   items     Item[]
-    purchaseOrders PurchaseOrder[]
+  purchaseOrders PurchaseOrder[]
   transfers StockTransfer[]
 }
 
@@ -28,7 +28,7 @@ model Site {
   updatedAt DateTime @updatedAt
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   items     Item[]
-    purchaseOrders PurchaseOrder[]
+  purchaseOrders PurchaseOrder[]
   transfersOut StockTransfer[] @relation("TransferFrom")
   transfersIn  StockTransfer[] @relation("TransferTo")
 
@@ -61,6 +61,8 @@ model Item {
   site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
   purchaseOrders PurchaseOrder[]
   transfers StockTransfer[]
+  movements StockMovement[]
+
   @@unique([siteId, sku])
   @@index([companyId])
   @@index([siteId])
@@ -88,6 +90,17 @@ model PurchaseOrder {
   @@index([siteId])
   @@index([itemId])
 }
+model StockMovement {
+  id        String   @id @default(cuid())
+  itemId    String
+  quantity  Int
+  type      String
+  createdAt DateTime @default(now())
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+}
+
 enum TransferStatus {
   draft
   dispatched

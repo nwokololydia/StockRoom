@@ -7,10 +7,12 @@ import bcrypt from 'bcryptjs'
 import jwt, { type JwtPayload } from 'jsonwebtoken'
 import { PrismaClient } from '@prisma/client'
 import { purchaseOrderRouter } from './purchaseOrders.js'
+import { initSocket } from './socket.js'
 import { transferRouter } from './transfers.js'
 
 const app = express()
 const httpServer = createServer(app)
+initSocket(httpServer)
 const prisma = new PrismaClient()
 
 function requireEnv(name: string): string {
