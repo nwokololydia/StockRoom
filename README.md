@@ -1,5 +1,9 @@
 # StockRoom
 
+**Live demo:** https://stockroom-frontend.onrender.com
+
+**Test account:** `staff@kovaibuildmart.com` / `StockRoom123!`
+
 StockRoom Phase 1 provides a minimal inventory-core vertical slice for Kovai Build
 Mart: PostgreSQL-backed inventory summary data, staff authentication, and a
 React staging screen.
